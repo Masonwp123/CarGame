@@ -131,13 +131,14 @@ class Bullet(simpleGE.Sprite):
         self.show()
         self.weapon = weapon
         self.position = self.parent.position
-        self.imageAngle = self.parent.imageAngle
+        self.imageAngle = self.parent.imageAngle + (random.random() * 2.0 - 1.0) * (self.weapon.spreadInDegrees / 2.0)
         self.moveAngle = self.imageAngle
-        self.speed = 50
+        self.speed = random.randint(20, 40)
         
     def hit(self, position):
         self.hitParticle.hit(position)
         self.hide()
+        self.speed = 0
         
     def update(self):
         super().update()
@@ -191,6 +192,8 @@ class Weapon:
     
     def __init__(self):
         self.damage = 0
+        self.auto = True
+        self.spreadInDegrees = 15
 
 class Player(simpleGE.Sprite):
     
@@ -225,6 +228,13 @@ class Player(simpleGE.Sprite):
         
     def process(self):
         super().process()
+        
+        if self.weapon.auto:
+            if self.isKeyPressed(pygame.K_SPACE):
+                    self.currentBullet += 1
+                    if self.currentBullet >= self.NUM_BULLETS:
+                        self.currentBullet = 0
+                    self.bullets[self.currentBullet].fire(self.weapon)
         
         if self.health < 0:
             print("Game Over!")
@@ -280,17 +290,18 @@ class Player(simpleGE.Sprite):
             if self.y < 0:
                 self.y = 0
                 self.dy = 0
-    
+                    
     def processEvent(self, event):
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_q:
                 self.turning = 180 / self.quickTurnRate
                 
-            if event.key == pygame.K_SPACE:
-                self.currentBullet += 1
-                if self.currentBullet >= self.NUM_BULLETS:
-                    self.currentBullet = 0
-                self.bullets[self.currentBullet].fire(self.weapon)
+            if not self.weapon.auto:
+                if event.key == pygame.K_SPACE:
+                    self.currentBullet += 1
+                    if self.currentBullet >= self.NUM_BULLETS:
+                        self.currentBullet = 0
+                    self.bullets[self.currentBullet].fire(self.weapon)
             
 class Game(simpleGE.Scene):
     
